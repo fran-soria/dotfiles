@@ -1,0 +1,24 @@
+# themes
+theme = dark:Catppuccin Frappe,light:Catppuccin Latte
+
+# quick terminal
+keybind = global:cmd+grave_accent=toggle_quick_terminal
+
+# tabs
+keybind = ctrl+shift+t=new_tab
+keybind = ctrl+shift+w=close_tab
+keybind = ctrl+shift+l=next_tab
+keybind = ctrl+shift+h=previous_tab
+
+# split focus
+keybind = ctrl+shift+left=goto_split:left
+keybind = ctrl+shift+down=goto_split:down
+keybind = ctrl+shift+up=goto_split:up
+keybind = ctrl+shift+right=goto_split:right
+
+# split resize
+keybind = cmd+shift+left=resize_split:left,10
+keybind = cmd+shift+down=resize_split:down,10
+keybind = cmd+shift+up=resize_split:up,10
+keybind = cmd+shift+right=resize_split:right,10
+keybind = cmd+shift+e=equalize_splits
