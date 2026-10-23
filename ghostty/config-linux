@@ -1,0 +1,23 @@
+# font
+font-size = 10
+
+# quick terminal
+keybind = global:super+grave_accent=toggle_quick_terminal
+
+# split
+keybind = super+d=new_split:right
+keybind = super+shift+d=new_split:down
+
+# split resize
+keybind = ctrl+shift+alt+left=resize_split:left,10
+keybind = ctrl+shift+alt+down=resize_split:down,10
+keybind = ctrl+shift+alt+up=resize_split:up,10
+keybind = ctrl+shift+alt+right=resize_split:right,10
+keybind = ctrl+shift+alt+e=equalize_splits
+
+# mac-style text editing (matches ghostty's macOS defaults)
+keybind = super+backspace=text:\x15
+keybind = super+delete=text:\x0b
+keybind = alt+backspace=text:\x1b\x7f
+keybind = alt+left=esc:b
+keybind = alt+right=esc:f
