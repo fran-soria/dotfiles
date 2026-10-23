@@ -4,6 +4,7 @@ keybind = global:cmd+grave_accent=toggle_quick_terminal
 # split
 keybind = cmd+d=new_split:right
 keybind = cmd+shift+d=new_split:down
+keybind = cmd+w=close_surface
 
 # split resize
 keybind = cmd+shift+left=resize_split:left,10

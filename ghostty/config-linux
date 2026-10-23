@@ -7,6 +7,7 @@ keybind = global:super+grave_accent=toggle_quick_terminal
 # split
 keybind = super+d=new_split:right
 keybind = super+shift+d=new_split:down
+keybind = ctrl+shift+q=close_surface
 
 # split resize
 keybind = ctrl+shift+alt+left=resize_split:left,10
