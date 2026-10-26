@@ -82,7 +82,8 @@ vim.pack.add({
   'https://github.com/echasnovski/mini.nvim', -- ai/surround/pairs/statusline in one plugin
   'https://github.com/axkirillov/unified.nvim', -- inline unified git diffs
   'https://github.com/stevearc/oil.nvim', -- file explorer: edit directories like buffers
-  { src = 'https://github.com/catppuccin/nvim', name = 'catppuccin' }, -- colorscheme
+  { src = 'https://github.com/catppuccin/nvim', name = 'catppuccin' }, -- colorscheme (linux)
+  'https://github.com/ellisonleao/gruvbox.nvim', -- colorscheme (macOS)
   { src = 'https://github.com/nvim-treesitter/nvim-treesitter', version = 'main' }, -- parser installer (highlighting is built into nvim)
   { src = 'https://github.com/Saghen/blink.cmp', version = vim.version.range('1.*') }, -- autocomplete
 })
@@ -228,25 +229,59 @@ vim.api.nvim_create_autocmd('FileType', {
 })
 
 -- [[ colorscheme ]]
--- Catppuccin Latte with peach as the accent (same as niri/DMS).
-require('catppuccin').setup({
-  flavour = 'latte',
-  custom_highlights = function(c)
-    return {
-      Cursor = { fg = c.base, bg = c.peach },
-      CursorLineNr = { fg = c.peach, bold = true },
-      Search = { fg = c.base, bg = c.peach },
-      CurSearch = { fg = c.base, bg = c.red },
-      MatchParen = { fg = c.peach, bold = true },
-      FloatBorder = { fg = c.peach },
-      WinSeparator = { fg = c.peach },
-      PmenuSel = { fg = c.base, bg = c.peach },
-      Visual = { bg = c.surface1, bold = true },
-      MiniStatuslineModeNormal = { fg = c.base, bg = c.peach, bold = true },
-    }
-  end,
-})
-vim.cmd.colorscheme('catppuccin-latte')
+if vim.fn.has('mac') == 1 then
+  -- macOS: gruvbox, light/dark follows the system appearance, transparent so
+  -- Ghostty's Liquid Glass shows through.
+  require('gruvbox').setup({ transparent_mode = true })
+  vim.opt.pumblend = 12
+
+  local glass_groups = {
+    'Normal', 'NormalNC', 'NormalFloat', 'FloatBorder', 'SignColumn',
+    'LineNr', 'FoldColumn', 'WhichKeyFloat', 'MsgArea',
+  }
+  local function glassify()
+    for _, g in ipairs(glass_groups) do
+      local hl = vim.api.nvim_get_hl(0, { name = g, link = false })
+      hl.bg = nil
+      hl.ctermbg = nil
+      vim.api.nvim_set_hl(0, g, hl)
+    end
+  end
+  vim.api.nvim_create_autocmd('ColorScheme', { pattern = 'gruvbox', callback = glassify })
+
+  local function set_theme()
+    local handle = io.popen('defaults read -g AppleInterfaceStyle 2>/dev/null')
+    if handle then
+      local result = handle:read('*a')
+      handle:close()
+      vim.o.background = result:match('Dark') and 'dark' or 'light'
+      vim.cmd.colorscheme('gruvbox')
+    end
+  end
+
+  set_theme()
+  vim.api.nvim_create_autocmd('FocusGained', { callback = set_theme })
+else
+  -- Linux (ThinkPad): Catppuccin Latte with peach as the accent (same as niri/DMS).
+  require('catppuccin').setup({
+    flavour = 'latte',
+    custom_highlights = function(c)
+      return {
+        Cursor = { fg = c.base, bg = c.peach },
+        CursorLineNr = { fg = c.peach, bold = true },
+        Search = { fg = c.base, bg = c.peach },
+        CurSearch = { fg = c.base, bg = c.red },
+        MatchParen = { fg = c.peach, bold = true },
+        FloatBorder = { fg = c.peach },
+        WinSeparator = { fg = c.peach },
+        PmenuSel = { fg = c.base, bg = c.peach },
+        Visual = { bg = c.surface1, bold = true },
+        MiniStatuslineModeNormal = { fg = c.base, bg = c.peach, bold = true },
+      }
+    end,
+  })
+  vim.cmd.colorscheme('catppuccin-latte')
+end
 
 -- [[ LSP: native, no lspconfig/mason ]]
 -- Install servers yourself: `go install golang.org/x/tools/gopls@latest`
