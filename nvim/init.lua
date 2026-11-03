@@ -80,7 +80,6 @@ vim.pack.add({
   'https://github.com/folke/which-key.nvim', -- pending keybind hints
   'https://github.com/folke/snacks.nvim', -- picker (replaces telescope)
   'https://github.com/echasnovski/mini.nvim', -- ai/surround/pairs/statusline in one plugin
-  'https://github.com/axkirillov/unified.nvim', -- inline unified git diffs
   'https://github.com/stevearc/oil.nvim', -- file explorer: edit directories like buffers
   { src = 'https://github.com/catppuccin/nvim', name = 'catppuccin' }, -- colorscheme (linux)
   'https://github.com/ellisonleao/gruvbox.nvim', -- colorscheme (macOS)
@@ -123,26 +122,12 @@ vim.keymap.set('n', '<leader>hs', gs.stage_hunk, { desc = 'Git [H]unk [S]tage/un
 vim.keymap.set('n', '<leader>hr', gs.reset_hunk, { desc = 'Git [H]unk [R]eset' })
 vim.keymap.set('n', '<leader>hb', gs.blame_line, { desc = 'Git [H]unk [B]lame line' })
 
--- [[ unified.nvim ]]
-require('unified').setup()
--- From an oil buffer, close oil first (back to the file you came from) so its window
--- doesn't stay open next to unified's tree.
-local function from_file(fn)
-  return function()
-    if vim.bo.filetype == 'oil' then
-      require('oil').close()
-    end
-    fn()
-  end
-end
-vim.keymap.set('n', '<leader>ud', from_file(require('unified').toggle), { desc = '[U]nified [D]iff toggle' })
-vim.keymap.set('n', '<leader>uc', from_file(require('unified').pick_commit), { desc = '[U]nified [C]ommit picker' })
-vim.keymap.set('n', '<leader>sc', from_file(function() vim.cmd('Unified -s HEAD') end), { desc = '[S]earch [C]hanged files (unified + snacks)' })
-vim.keymap.set('n', ']h', function() require('unified.navigation').next_hunk() end, { desc = 'Next hunk' })
-vim.keymap.set('n', '[h', function() require('unified.navigation').previous_hunk() end, { desc = 'Previous hunk' })
-vim.keymap.set('n', '<leader>us', require('unified.hunk_actions').stage_hunk, { desc = '[U]nified [S]tage hunk' })
-vim.keymap.set('n', '<leader>uu', require('unified.hunk_actions').unstage_hunk, { desc = '[U]nified [U]nstage hunk' })
-vim.keymap.set('n', '<leader>ur', require('unified.hunk_actions').revert_hunk, { desc = '[U]nified [R]evert hunk' })
+-- [[ lazygit (via snacks) ]]
+vim.keymap.set('n', '<leader>gg', function() Snacks.lazygit() end, { desc = 'Lazy[G]it' })
+vim.keymap.set('n', '<leader>gl', function() Snacks.lazygit.log() end, { desc = 'Lazygit [L]og' })
+vim.keymap.set('n', '<leader>gf', function() Snacks.lazygit.log_file() end, { desc = 'Lazygit log current [F]ile' })
+vim.keymap.set('n', ']h', function() require('gitsigns').nav_hunk('next') end, { desc = 'Next hunk' })
+vim.keymap.set('n', '[h', function() require('gitsigns').nav_hunk('prev') end, { desc = 'Previous hunk' })
 
 -- [[ which-key ]]
 require('which-key').setup({
@@ -153,7 +138,6 @@ require('which-key').setup({
     { '<leader>t', group = '[T]oggle' },
     { '<leader>g', group = '[G]it', mode = { 'n', 'v' } },
     { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } },
-    { '<leader>u', group = '[U]nified diff' },
   },
 })
 
@@ -165,6 +149,12 @@ require('snacks').setup({
   words = { enabled = true }, -- LSP reference highlight (jump keys mapped below)
   rename = { enabled = true }, -- LSP-aware file rename
   gitbrowse = { enabled = true }, -- open file/line on GitHub/GitLab
+  lazygit = { -- floating lazygit
+    enabled = true,
+    -- `o` closes the lazygit float and opens the file in the current nvim window
+    -- instead of the system default app
+    config = { os = { open = [[nvim --server "$NVIM" --remote-send "<C-\\><C-N>:close<CR>:edit {{filename}}<CR>"]] } },
+  },
   bufdelete = { enabled = true }, -- delete buffer without breaking window layout
 })
 local picker = Snacks.picker
